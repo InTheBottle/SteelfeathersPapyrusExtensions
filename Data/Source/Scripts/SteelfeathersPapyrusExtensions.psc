@@ -65,8 +65,8 @@ string function GetFormDisplayName(ObjectReference inventoryObjRef, Form item) g
 float function GetWeaponEnchantmentCost(ObjectReference inventoryObjRef, Actor wielder, Form item) global native
 
 ;-----------------------------------------------------------------------
-ActorBase function GetLeveledActorBaseSafe(Actor target, ActorBase lvlActorBase) global native
-;ActorBase function GetLeveledActorBaseSafe(Actor target) global native
+;Returns a non-temporary ActorBase for target that is safe to spawn copies from, or None
+ActorBase function GetLeveledActorBaseSafe(Actor target) global native
 
 ;-----------------------------------------------------------------------
 ;Gets the current object reference under the cursor/crosshairs, if there is one
