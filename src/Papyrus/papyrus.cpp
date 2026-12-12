@@ -426,6 +426,89 @@ namespace Papyrus
 		return targetActor ? targetActor.get().get() : nullptr;
 	}
 
+
+	//check if current actor's base form is a FF form, if not then great you can just spawn copy, 
+		//if it is a FF form then get faceNPC field, if that is not a FF form and not null then great you can spawn a copy of that
+
+		//on your temporary actor (RE::Actor*) (that has the temporary actor base form RE::TESNPC*), get faceNPC field, 
+		// then see if that faceNPC (this is also a RE::TESNPC*) is temporary or not, if it's not temporary it should be possible to create your new shadow clone actor from this
+
+
+	static RE::TESNPC* GetLeveledActorBaseSafe(STATIC_ARGS, RE::Actor* target, RE::TESNPC* lvlActorBase)
+	{
+		/*
+		if (!target)
+		{
+			a_vm->TraceStack("GetLeveledActorBaseSafe passed with at least 1 NONE argument.",
+				a_stackID, RE::BSScript::IVirtualMachine::Severity::kWarning);
+			return nullptr;
+		}
+
+		auto ValidBase = [](RE::TESNPC* npc) { return npc ? npc->formID < 0xFF000000 : false; };
+		
+		if (auto extraData = target->extraList.GetByType<RE::ExtraLeveledCreature>(); extraData) {
+			if (auto orig = extraData->originalBase; orig && orig->formType == RE::FormType::NPC) {
+				auto extraBase = static_cast<RE::TESNPC*>(orig);
+				if (ValidBase(extraBase))
+				{
+					logger::info("  > GetLeveledActorBaseSafe() - Leveled actor base is not temporary, so we can use it"sv);
+					return extraBase;
+				}
+
+				if (extraBase)
+				{
+					auto faceNPC = extraBase->faceNPC;
+					if (ValidBase(faceNPC))
+					{
+						logger::info("  > GetLeveledActorBaseSafe() - faceNPC is not temporary, so we can use it"sv);
+						return faceNPC;
+					}
+				}
+			}
+		}
+
+		auto actorBase = target->GetActorBase();
+		if (ValidBase(actorBase))
+		{
+			logger::info("  > GetLeveledActorBaseSafe() - falling back to using the normal actor base"sv);
+			return actorBase;
+		}
+		
+		return nullptr;
+		*/
+		
+		if (!target || !lvlActorBase)
+		{
+			a_vm->TraceStack("GetLeveledActorBaseSafe passed with at least 1 NONE argument.",
+				a_stackID, RE::BSScript::IVirtualMachine::Severity::kWarning);
+			return nullptr;
+		}
+
+		//Check if the lvlActorBase is temporary
+		if ((lvlActorBase->formID & 0xFF000000) != 0xFF000000)
+		{
+			logger::info("  > GetLeveledActorBaseSafe() - Leveled actor base is not temporary, so we can use it"sv);
+			return lvlActorBase;
+		}
+
+		auto* faceNPC = lvlActorBase->faceNPC;
+		if (faceNPC && (faceNPC->formID & 0xFF000000) != 0xFF000000)
+		{
+			logger::info("  > GetLeveledActorBaseSafe() - faceNPC is not temporary, so we can use it"sv);
+			return faceNPC;
+		}
+
+		auto* targetBase = target->GetActorBase();
+		if (targetBase && (targetBase->formID & 0xFF000000) != 0xFF000000)
+		{
+			logger::info("  > GetLeveledActorBaseSafe() - falling back to using the normal actor base"sv);
+			return targetBase;
+		}
+
+		return nullptr;
+		
+	}
+
 	static void Bind(VM& a_vm) {
 		logger::info("  >Binding OpenInventoryEx..."sv);
 		BIND(OpenInventoryEx);
@@ -451,8 +534,8 @@ namespace Papyrus
 		BIND(GetFormDisplayName);
 		logger::info("  >Binding GetCurrentCrosshairRef..."sv);
 		BIND(GetCurrentCrosshairRef);
-		//logger::info("  >Binding SetFormDisplayName..."sv);
-		//BIND(SetFormDisplayName);
+		logger::info("  >Binding GetLeveledActorBaseSafe..."sv);
+		BIND(GetLeveledActorBaseSafe);
 	}
 
 	bool RegisterFunctions(VM* a_vm) {

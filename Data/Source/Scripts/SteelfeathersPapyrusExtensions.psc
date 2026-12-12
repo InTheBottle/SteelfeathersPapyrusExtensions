@@ -65,6 +65,10 @@ string function GetFormDisplayName(ObjectReference inventoryObjRef, Form item) g
 float function GetWeaponEnchantmentCost(ObjectReference inventoryObjRef, Actor wielder, Form item) global native
 
 ;-----------------------------------------------------------------------
+ActorBase function GetLeveledActorBaseSafe(Actor target, ActorBase lvlActorBase) global native
+;ActorBase function GetLeveledActorBaseSafe(Actor target) global native
+
+;-----------------------------------------------------------------------
 ;Gets the current object reference under the cursor/crosshairs, if there is one
 ;Alternate to the vanilla Game.GetCurrentCrosshairRef() function, which doesn't work
 ObjectReference function GetCurrentCrosshairRef() global native
