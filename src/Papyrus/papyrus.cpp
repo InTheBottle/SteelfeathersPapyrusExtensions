@@ -471,6 +471,44 @@ namespace Papyrus
 		return nullptr;
 	}
 
+	//----------------------------------------------------------------------------------------------------
+	//EquipState:
+	//0 = All
+	//1 = Only equipped
+	//2 = Not equipped
+	static std::vector<RE::TESForm*> GetAllItemsOfType(STATIC_ARGS, RE::TESObjectREFR* contRef, std::uint32_t formTypeIndex, std::uint32_t equipState = 0, bool noFavorited = true, bool noQuestItems = true)
+	{
+		if (!contRef) return {};
+
+		auto* invChanges = contRef->GetInventoryChanges(true);
+		if (!invChanges) { return {};}
+
+		auto* invLists = invChanges->entryList;
+		if (!invLists || invLists->empty()) { return {}; }
+
+		const auto formType = static_cast<RE::FormType>(formTypeIndex);
+		auto itemList = std::vector<RE::TESForm*>{};
+
+		for (const auto& entry : *invLists) {
+			const auto obj = entry ? entry->object : nullptr;
+			if (!obj) { continue; }
+
+			const auto item = obj->As<RE::TESForm>();
+			if (!item) { continue; }
+
+			if (formType != RE::FormType::None && item->Is(formType) == false) { continue; }
+
+			if (noFavorited && entry->IsFavorited()) { continue; }
+			if (noQuestItems && entry->IsQuestObject()) { continue; }
+			if (equipState == 1 && !entry->IsWorn()) { continue; }
+			if (equipState == 2 && entry->IsWorn()) { continue; }
+
+			itemList.push_back(item);
+		}
+
+		return itemList;
+	}
+
 	static void Bind(VM& a_vm) {
 		logger::info("  >Binding OpenInventoryEx..."sv);
 		BIND(OpenInventoryEx);
@@ -498,6 +536,8 @@ namespace Papyrus
 		BIND(GetCurrentCrosshairRef);
 		logger::info("  >Binding GetLeveledActorBaseSafe..."sv);
 		BIND(GetLeveledActorBaseSafe);
+		logger::info("  >Binding GetAllItemsOfType..."sv);
+		BIND(GetAllItemsOfType);
 	}
 
 	bool RegisterFunctions(VM* a_vm) {

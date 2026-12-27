@@ -77,3 +77,9 @@ ObjectReference function GetCurrentCrosshairRef() global native
 
 ;-----------------------------------------------------------------------
 ;bool function SetMagicEffectDescription(MagicEffect magEff, String descr) global native
+
+;-----------------------------------------------------------------------
+;Returns an array of all items of the given type contained by inventoryObjRef.
+;EquipState: 0 = All, 1 = Only equipped, 2 = Not equipped
+;Common form types: Armor = 26, Weapon = 41, Ammo = 42
+form[] function GetAllItemsOfType(ObjectReference inventoryObjRef, Int formType, Int equipState = 0, Bool noFavorited = true, Bool noQuestItems = true) global native
